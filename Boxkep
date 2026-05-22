@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHINZU KB</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Share Tech Mono', monospace;
+    background:black;
+    color:#c800ff;
+    overflow-y:auto;
+    overflow-x:hidden;
+}
+
+/* MATRIX */
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    z-index:-1;
+}
+
+/* BOX */
+.main{
+    width:90%;
+    max-width:500px;
+    margin:40px auto;
+    background:rgba(0,0,0,0.78);
+    border:1px solid #c800ff;
+    border-radius:20px;
+    padding:30px;
+    box-shadow:
+        0 0 20px #c800ff,
+        0 0 50px #7a00a3;
+    backdrop-filter:blur(5px);
+}
+
+h1{
+    text-align:center;
+    font-size:35px;
+    margin-bottom:10px;
+    text-shadow:
+        0 0 10px #c800ff,
+        0 0 20px #ff00ff,
+        0 0 40px #ff00ff;
+}
+
+.sub{
+    text-align:center;
+    margin-bottom:25px;
+    color:#ff9dff;
+}
+
+/* INPUT */
+input,
+select{
+    width:100%;
+    padding:14px;
+    margin-top:15px;
+    background:#0d0011;
+    border:1px solid #c800ff;
+    border-radius:10px;
+    color:#ffb7ff;
+    outline:none;
+    font-size:15px;
+    box-shadow:0 0 10px #c800ff55;
+}
+
+input:focus,
+select:focus{
+    box-shadow:
+        0 0 15px #c800ff,
+        0 0 25px #ff00ff;
+}
+
+/* BUTTON */
+button{
+    width:100%;
+    padding:15px;
+    margin-top:20px;
+    border:none;
+    border-radius:12px;
+    background:linear-gradient(45deg,#c800ff,#ff00ff);
+    color:black;
+    font-weight:bold;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+    box-shadow:
+        0 0 20px #c800ff,
+        0 0 40px #ff00ff55;
+}
+
+button:hover{
+    transform:scale(1.03);
+}
+
+/* TERMINAL */
+#terminal{
+    margin-top:25px;
+    height:260px;
+    overflow-y:auto;
+    background:#050005;
+    border:1px solid #c800ff;
+    border-radius:15px;
+    padding:15px;
+    text-align:left;
+    box-shadow:
+        inset 0 0 10px #c800ff55,
+        0 0 20px #c800ff55;
+}
+
+.line{
+    margin-bottom:8px;
+}
+
+/* PROGRESS */
+.progress{
+    width:100%;
+    height:25px;
+    margin-top:25px;
+    border:1px solid #c800ff;
+    border-radius:20px;
+    overflow:hidden;
+    background:#120012;
+}
+
+.bar{
+    width:0%;
+    height:100%;
+    background:linear-gradient(90deg,#c800ff,#ff00ff);
+    box-shadow:0 0 20px #ff00ff;
+    transition:0.3s;
+}
+
+/* SCAN */
+.scan{
+    position:fixed;
+    top:-100%;
+    left:0;
+    width:100%;
+    height:100%;
+    background:linear-gradient(
+        transparent,
+        rgba(255,0,255,0.05),
+        transparent
+    );
+    animation:scan 5s linear infinite;
+    pointer-events:none;
+}
+
+@keyframes scan{
+    100%{
+        top:100%;
+    }
+}
+
+#panel{
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+<div class="scan"></div>
+
+<!-- LOGIN -->
+<div class="main" id="loginBox">
+
+    <h1>SHINZU LOGIN</h1>
+    <div class="sub">AUTHORIZED USERS ONLY</div>
+
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+
+    <button onclick="login()">LOGIN</button>
+
+    <div id="loginMsg" style="margin-top:15px;"></div>
+
+</div>
+
+<!-- PANEL -->
+<div class="main" id="panel">
+
+    <h1>SHINZU KB</h1>
+    <div class="sub">NEON HACKER SYSTEM</div>
+
+    <select id="mode">
+        <option>Pilih Mode</option>
+        <option>K</option>
+        <option>B</option>
+    </select>
+
+    <input type="text" id="hp" placeholder="Masukkan tipe HP">
+
+    <button onclick="startHack()">START SETTING</button>
+
+    <div class="progress">
+        <div class="bar" id="bar"></div>
+    </div>
+
+    <div id="terminal"></div>
+
+</div>
+
+<script>
+/* MATRIX */
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+canvas.height = window.innerHeight;
+canvas.width = window.innerWidth;
+
+const letters = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%^&*";
+const fontSize = 14;
+const columns = canvas.width / fontSize;
+
+const drops = [];
+
+for(let x=0;x<columns;x++){
+    drops[x]=1;
+}
+
+function draw(){
+    ctx.fillStyle = "rgba(0,0,0,0.05)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    ctx.fillStyle = "#c800ff";
+    ctx.font = fontSize + "px monospace";
+
+    for(let i=0;i<drops.length;i++){
+
+        const text = letters[Math.floor(Math.random()*letters.length)];
+
+        ctx.fillText(text,i*fontSize,drops[i]*fontSize);
+
+        if(drops[i]*fontSize > canvas.height && Math.random() > 0.975){
+            drops[i]=0;
+        }
+
+        drops[i]++;
+    }
+}
+
+setInterval(draw,33);
+
+/* LOGIN */
+function login(){
+
+    let user = document.getElementById("username").value;
+    let pass = document.getElementById("password").value;
+    let msg = document.getElementById("loginMsg");
+
+    if(user === "Shinzu" && pass === "Shinzu123"){
+
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("panel").style.display = "block";
+
+    }
+
+    else if(user === "BiGthhhalll" && pass === "SET dice 777"){
+
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("panel").style.display = "block";
+
+    }
+
+    else{
+
+        msg.innerHTML = "❌ ACCESS DENIED";
+        msg.style.color = "#ff2e2e";
+
+    }
+}
+
+/* TERMINAL */
+function addLine(text){
+
+    let terminal = document.getElementById("terminal");
+
+    let line = document.createElement("div");
+    line.className = "line";
+    line.innerHTML = "➜ " + text;
+
+    terminal.appendChild(line);
+
+    terminal.scrollTop = terminal.scrollHeight;
+}
+
+/* START */
+async function startHack(){
+
+    let mode = document.getElementById("mode").value;
+    let hp = document.getElementById("hp").value;
+
+    let terminal = document.getElementById("terminal");
+    let bar = document.getElementById("bar");
+
+    terminal.innerHTML = "";
+    bar.style.width = "0%";
+
+    let steps = [
+        "Initializing SHINZU system...",
+        "Detecting device : " + hp,
+        "Selected mode : " + mode,
+        "Connecting to SHINZU server...",
+        "Access granted...",
+        "Encrypting payload...",
+        "Bypassing firewall...",
+        "Injecting configuration...",
+        "Optimizing system...",
+        "Synchronizing data...",
+        "Finalizing injection...",
+        "Cleaning logs...",
+        "DONE INJECT ✔"
+    ];
+
+    for(let i=0;i<steps.length;i++){
+
+        addLine(steps[i]);
+
+        let progress = ((i+1)/steps.length)*100;
+        bar.style.width = progress + "%";
+
+        await new Promise(resolve => setTimeout(resolve, 700));
+    }
+
+    addLine("SYSTEM STATUS : SUCCESS");
+}
+</script>
+
+</body>
+</html>
